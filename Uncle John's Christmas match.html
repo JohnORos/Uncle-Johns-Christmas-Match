@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncle John's Christmas match</title>
+<meta name="claude:search" content="A Christmas memory matching game: tap tiles to flip them over and find the pairs of Santa, elves, reindeer, Christmas trees, snowmen, gingerbread men, holly, stars, wreaths, presents and more, with a cheerful We Wish You a Merry Christmas soundtrack. Red and gold tiles on a snowy pine-green night with twinkling lights. Also known as concentration, pairs or a memory card game, with easy, normal and hard boards, a move counter, timer and best scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4a32,#0a2c1f);--bg2:light-dark(#0b3a27,#071f16);--ink:#fff;--red:#c8102e;--red2:#a50d26;--gold:#f6c453;--face:light-dark(#fff,#f4f1ea);--pine:#1f6b45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main,header,footer{position:relative;z-index:1}
+.lights{display:flex;justify-content:space-between;padding:0 8px;height:30px;background:linear-gradient(transparent 6px,#1a1a1a 6px,#1a1a1a 8px,transparent 8px);overflow:hidden}
+.lights i{width:11px;height:17px;margin-top:9px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:tw 2.4s infinite alternate;animation-delay:var(--d)}
+.lights i::before{content:"";display:block;width:7px;height:5px;margin:-4px auto 0;background:#333;border-radius:2px}
+@keyframes tw{from{opacity:1}to{opacity:.35;box-shadow:none}}
+header{text-align:center;padding:4px 16px 10px}
+h1{font:700 clamp(36px,7vw,52px)/1.05 "Mountains of Christmas",cursive;margin:4px 0 2px;color:#fff;text-shadow:0 2px 0 var(--red2),0 4px 14px rgba(0,0,0,.35)}
+.sub{margin:0 0 12px;opacity:.85;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.stat{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:4px 14px;min-width:84px}
+.stat small{display:block;font-size:13px;opacity:.75}
+.stat b{font-size:20px;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:999px;padding:3px}
+.seg button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 16px;font-weight:800;color:#fff;background:transparent}
+.seg button[aria-pressed=true]{background:#fff;color:var(--bg2)}
+.btn{background:var(--red);box-shadow:0 3px 0 var(--red2)}
+.btn.ghost{background:rgba(0,0,0,.25);box-shadow:none;padding:0 14px}
+.btn:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{flex:1;padding:6px 12px 20px}
+#board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(6px,1.6vw,14px);margin:0 auto}
+.card{aspect-ratio:1;border:0;padding:0;background:none;perspective:900px;-webkit-tap-highlight-color:transparent}
+.inner{display:block;position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,.7,.4,1.2);transform-style:preserve-3d}
+.card.up .inner{transform:rotateY(180deg)}
+.back,.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25),0 8px 18px rgba(0,0,0,.25)}
+.back{background:repeating-linear-gradient(45deg,var(--red) 0 10px,var(--red2) 10px 20px);border:3px solid var(--gold)}
+.back svg{width:52%;height:52%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.card:hover:not(.up) .back{filter:brightness(1.1)}
+.face{transform:rotateY(180deg);background:var(--face);border:3px solid #fff;grid-template-rows:1fr auto;padding:6% 4% 4%}
+.face svg{width:100%;height:100%}
+.face b{color:var(--pine);font-size:clamp(11px,2.2vw,14px);line-height:1.1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.card.got .face{border-color:var(--gold);animation:pop .5s .2s}
+.card.got{cursor:default}
+@media(max-width:480px){.stat{min-width:0;padding:4px 10px}#board[data-cols="6"] .face b{display:none}#board[data-cols="6"] .face{grid-template-rows:1fr}}
+@keyframes pop{50%{transform:rotateY(180deg) scale(1.08)}}
+.card.miss .face{border-color:#ff8a8a}
+footer svg{display:block;width:100%;height:clamp(50px,9vw,90px)}
+#win{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:rgba(5,25,17,.6);padding:16px}
+#win.show{display:grid}
+.panel{background:#fff;color:#16301f;border-radius:22px;padding:24px 22px 22px;max-width:380px;width:100%;text-align:center;border:4px solid var(--gold);animation:in .4s cubic-bezier(.3,.7,.4,1.3)}
+@keyframes in{from{transform:scale(.7);opacity:0}}
+.panel h2{font:700 40px/1.05 "Mountains of Christmas",cursive;color:var(--red);margin:0 0 8px}
+.panel svg{width:110px;height:110px}
+.panel p{margin:6px 0 16px}
+.panel .best{color:var(--pine);font-weight:800}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<header>
+  <h1>Uncle John's Christmas Match</h1>
+  <p class="sub">Flip two tiles at a time and find every matching pair. Music starts with your first tap.</p>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Difficulty">
+      <button id="d-easy" data-d="easy">Easy</button>
+      <button id="d-normal" data-d="normal">Normal</button>
+      <button id="d-hard" data-d="hard">Hard</button>
+    </div>
+    <button class="btn" id="again">New game</button>
+    <button class="btn ghost" id="music" aria-pressed="true">Music on</button>
+    <button class="btn ghost" id="sound" aria-pressed="true">Sound on</button>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><small>Moves</small><b id="moves">0</b></div>
+    <div class="stat"><small>Time</small><b id="time">0:00</b></div>
+    <div class="stat"><small>Pairs</small><b id="pairs">0/8</b></div>
+    <div class="stat"><small>Best</small><b id="best">–</b></div>
+  </div>
+</header>
+<main><div id="board" aria-label="Game board"></div></main>
+<footer aria-hidden="true">
+<svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 50 Q150 10 320 44 T640 36 T960 48 T1200 30 V90 H0Z" fill="#dfeef5"/><path d="M0 70 Q200 40 420 64 T820 58 T1200 56 V90 H0Z" fill="#fff"/></svg>
+</footer>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div class="panel">
+    <div id="winpic"></div>
+    <h2 id="wt">Merry Christmas!</h2>
+    <p id="wmsg">You found every pair.</p>
+    <button class="btn" id="winagain">Play again</button>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const star=(cx,cy,R,r,f)=>{const p=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r:R;p.push((cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${f}"/>`};
+const SK='#f7c9a6',DK='#2b1d16';
+const svg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+const ART={
+santa:svg(`<path d="M22 46 Q46 2 82 26 L84 46Z" fill="#d61f2c"/><circle cx="50" cy="58" r="22" fill="${SK}"/>
+<path d="M26 58 Q26 94 50 96 Q74 94 74 58 Q64 72 50 68 Q36 72 26 58Z" fill="#fff" stroke="#e3e3e3" stroke-width="1.5"/>
+<path d="M34 70 Q43 62 50 68 Q57 62 66 70 Q57 75 50 71 Q43 75 34 70Z" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
+<rect x="21" y="40" width="60" height="13" rx="6.5" fill="#fff" stroke="#e3e3e3" stroke-width="1.5"/><circle cx="84" cy="27" r="8" fill="#fff" stroke="#e3e3e3" stroke-width="1.5"/>
+<circle cx="42" cy="58" r="2.8" fill="${DK}"/><circle cx="58" cy="58" r="2.8" fill="${DK}"/><circle cx="35" cy="64" r="4" fill="#f08a8a" opacity=".55"/><circle cx="65" cy="64" r="4" fill="#f08a8a" opacity=".55"/><circle cx="50" cy="64" r="4.5" fill="#ec9a82"/>`),
+elf:svg(`<path d="M30 60 L8 44 L32 70Z" fill="${SK}"/><path d="M70 60 L92 44 L68 70Z" fill="${SK}"/><circle cx="50" cy="62" r="22" fill="${SK}"/>
+<path d="M26 52 Q34 12 82 6 Q62 24 74 52Z" fill="#2f8f4e"/><circle cx="82" cy="7" r="6" fill="#f6c453"/>
+<path d="M24 48 h52 v10 h-52Z" fill="#d61f2c"/><path d="M24 58 l6.5 7 6.5-7 6.5 7 6.5-7 6.5 7 6.5-7 6.5 7 6.5-7Z" fill="#d61f2c"/>
+<circle cx="42" cy="67" r="2.8" fill="${DK}"/><circle cx="58" cy="67" r="2.8" fill="${DK}"/><path d="M42 76 Q50 83 58 76" stroke="${DK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="35" cy="74" r="4" fill="#f08a8a" opacity=".55"/><circle cx="65" cy="74" r="4" fill="#f08a8a" opacity=".55"/>`),
+reindeer:svg(`<path d="M38 36 L30 10 M31 16 L18 12 M33 24 L20 26 M62 36 L70 10 M69 16 L82 12 M67 24 L80 26" stroke="#8a5a2b" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+<ellipse cx="27" cy="46" rx="10" ry="5" transform="rotate(-25 27 46)" fill="#a8703f"/><ellipse cx="73" cy="46" rx="10" ry="5" transform="rotate(25 73 46)" fill="#a8703f"/>
+<ellipse cx="50" cy="58" rx="21" ry="26" fill="#b57a45"/><ellipse cx="50" cy="74" rx="14" ry="11" fill="#e2c19a"/>
+<circle cx="42" cy="54" r="3" fill="${DK}"/><circle cx="58" cy="54" r="3" fill="${DK}"/><circle cx="43" cy="53" r="1" fill="#fff"/><circle cx="59" cy="53" r="1" fill="#fff"/>
+<circle cx="50" cy="69" r="7" fill="#e3262f"/><circle cx="47.5" cy="66.5" r="2" fill="#fff" opacity=".8"/><path d="M44 80 Q50 85 56 80" stroke="${DK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`),
+tree:svg(`<rect x="43" y="80" width="14" height="14" rx="2" fill="#7a4a24"/>
+<path d="M50 14 L72 42 H28Z M50 28 L78 62 H22Z M50 46 L86 84 H14Z" fill="#1f7a3f"/>
+<path d="M28 42 Q50 50 72 42 M22 62 Q50 72 78 62" stroke="#f6c453" stroke-width="2.5" fill="none"/>
+<circle cx="40" cy="54" r="4" fill="#e3262f"/><circle cx="62" cy="38" r="3.5" fill="#4fa3e0"/><circle cx="58" cy="74" r="4.5" fill="#f6c453"/><circle cx="34" cy="76" r="4" fill="#4fa3e0"/><circle cx="68" cy="58" r="3.5" fill="#e3262f"/><circle cx="46" cy="36" r="3" fill="#f6c453"/>
+${star(50,13,11,4.5,'#f6c453')}`),
+snowman:svg(`<circle cx="50" cy="73" r="22" fill="#fff" stroke="#bcd4e6" stroke-width="2"/><circle cx="50" cy="40" r="16" fill="#fff" stroke="#bcd4e6" stroke-width="2"/>
+<rect x="33" y="23" width="34" height="5" rx="2" fill="#222"/><rect x="39" y="4" width="22" height="21" rx="2" fill="#222"/><rect x="39" y="18" width="22" height="5" fill="#d61f2c"/>
+<circle cx="44" cy="37" r="2.5" fill="#222"/><circle cx="56" cy="37" r="2.5" fill="#222"/><path d="M50 41 L64 44 L50 46Z" fill="#f08a24"/>
+<rect x="33" y="52" width="34" height="8" rx="4" fill="#d61f2c"/><rect x="55" y="55" width="8" height="18" rx="3" fill="#b5172a"/>
+<circle cx="50" cy="68" r="2.8" fill="#222"/><circle cx="50" cy="78" r="2.8" fill="#222"/><circle cx="50" cy="88" r="2.8" fill="#222"/>`),
+ginger:svg(`<g fill="#c47a3c"><circle cx="50" cy="24" r="15"/><rect x="16" y="40" width="68" height="15" rx="7.5"/><rect x="33" y="36" width="34" height="38" rx="12"/>
+<rect x="31" y="60" width="15" height="34" rx="7.5" transform="rotate(14 38 66)"/><rect x="54" y="60" width="15" height="34" rx="7.5" transform="rotate(-14 62 66)"/></g>
+<path d="M22 43 q-3 4.5 0 9 M78 43 q3 4.5 0 9 M30 88 q5 3 10 0 M60 88 q5 3 10 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="44" cy="21" r="2.5" fill="${DK}"/><circle cx="56" cy="21" r="2.5" fill="${DK}"/><path d="M43 28 Q50 34 57 28" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="50" cy="48" r="3.5" fill="#e3262f"/><circle cx="50" cy="60" r="3.5" fill="#2f8f4e"/>`),
+present:svg(`<rect x="18" y="44" width="64" height="46" rx="4" fill="#d61f2c"/><rect x="14" y="34" width="72" height="14" rx="3" fill="#ec3b48"/>
+<rect x="45" y="34" width="10" height="56" fill="#f6c453"/><rect x="18" y="48" width="64" height="4" fill="#b5172a" opacity=".5"/>
+<path d="M50 34 C36 14 20 26 32 33Z M50 34 C64 14 80 26 68 33Z" fill="none" stroke="#f6c453" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="33" r="5.5" fill="#e0a21f"/>`),
+cane:svg(`<path d="M62 92 V36 A15 15 0 0 0 32 36 V42" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+<path d="M62 92 V36 A15 15 0 0 0 32 36 V42" fill="none" stroke="#e3262f" stroke-width="14" stroke-dasharray="7 7"/>
+<path d="M62 92 V36 A15 15 0 0 0 32 36 V42" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="14" stroke-linecap="round" transform="translate(1.5 1.5)"/>
+<path d="M62 60 l-14 -8 v16Z M62 60 l14 -8 v16Z" fill="#2f8f4e"/><circle cx="62" cy="60" r="4" fill="#1f6b3a"/>`),
+stocking:svg(`<path d="M40 24 H68 V64 Q68 90 44 90 H28 Q14 90 14 79 Q14 67 28 66 H40Z" fill="#d61f2c"/>
+<path d="M28 66 Q14 67 14 79 Q14 90 28 90 Q22 78 28 66Z" fill="#fff"/><path d="M68 70 Q66 88 50 90 Q60 80 58 66Z" fill="#fff" opacity=".9"/>
+<rect x="34" y="10" width="40" height="18" rx="5" fill="#fff" stroke="#e3e3e3" stroke-width="1.5"/>
+<path d="M48 46 l-9 -5 v10Z M48 46 l9 -5 v10Z" fill="#2f8f4e"/><circle cx="48" cy="44" r="3" fill="#f6c453"/><circle cx="52" cy="48" r="3" fill="#f6c453"/>`),
+bell:svg(`<path d="M50 22 Q30 22 28 50 Q26 70 18 76 H82 Q74 70 72 50 Q70 22 50 22Z" fill="#f2b632"/>
+<path d="M40 30 Q34 40 34 58" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/>
+<rect x="15" y="72" width="70" height="9" rx="4.5" fill="#e0a21f"/><circle cx="50" cy="86" r="7" fill="#c98b12"/>
+<path d="M50 22 C38 8 24 16 34 22Z M50 22 C62 8 76 16 66 22Z" fill="#d61f2c"/><circle cx="50" cy="21" r="5" fill="#b5172a"/>`),
+holly:svg(`${(()=>{const L='<path d="M52 56 C46 46 40 46 38 44 C36 40 30 40 28 40 C26 36 18 36 10 38 C15 44 13 50 8 56 C17 58 23 62 25 68 C29 66 34 66 38 68 C41 64 46 64 52 56Z" fill="#1f7a3f" stroke="#145c2e" stroke-width="2" stroke-linejoin="round"/><path d="M50 56 Q32 50 12 46" stroke="#145c2e" stroke-width="2" fill="none"/>';return `<g transform="rotate(14 50 56)">${L}</g><g transform="translate(100 0) scale(-1 1) rotate(14 50 56)">${L}</g><g transform="rotate(-90 50 56) translate(-6 0)">${L}</g>`})()}
+<circle cx="43" cy="50" r="8" fill="#d61f2c"/><circle cx="58" cy="49" r="8" fill="#e3262f"/><circle cx="50" cy="62" r="8" fill="#c8102e"/>
+<circle cx="40.5" cy="47" r="2.2" fill="#fff" opacity=".8"/><circle cx="55.5" cy="46" r="2.2" fill="#fff" opacity=".8"/><circle cx="47.5" cy="59" r="2.2" fill="#fff" opacity=".8"/>`),
+star:svg(`${star(50,54,42,18,'#e0a21f')}${star(50,54,34,14,'#f6c453')}${star(50,54,18,8,'#ffe9a8')}
+${star(16,16,7,2.5,'#f6c453')}${star(86,22,5,2,'#f6c453')}${star(84,88,6,2.2,'#f6c453')}`),
+wreath:svg(`<circle cx="50" cy="48" r="29" fill="none" stroke="#1f7a3f" stroke-width="20"/>
+<circle cx="50" cy="48" r="29" fill="none" stroke="#2f9a55" stroke-width="10" stroke-dasharray="5 7" stroke-linecap="round"/>
+<circle cx="50" cy="48" r="36" fill="none" stroke="#145c2e" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>
+${[[30,26],[74,30],[22,54],[78,58],[50,18],[36,74]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#e3262f"/>`).join('')}
+<path d="M50 78 L36 94 L42 94 Z M50 78 L64 94 L58 94Z" fill="#b5172a"/><path d="M50 78 C38 66 28 72 32 80 C36 88 46 82 50 78Z M50 78 C62 66 72 72 68 80 C64 88 54 82 50 78Z" fill="#d61f2c"/><circle cx="50" cy="78" r="5" fill="#b5172a"/>`),
+bauble:svg(`<path d="M50 4 V14" stroke="#9a9a9a" stroke-width="2"/><circle cx="50" cy="12" r="4" fill="none" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="41" y="15" width="18" height="11" rx="2" fill="#e0a21f"/><circle cx="50" cy="60" r="34" fill="#2b6fd6"/>
+<path d="M17 52 l8 8 8-8 8 8 9-8 9 8 8-8 8 8 8-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<path d="M18 70 Q50 80 82 70" stroke="#f6c453" stroke-width="4" fill="none"/>${star(50,40,6,2.5,'#f6c453')}
+<path d="M32 38 Q26 48 26 58" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/>`)
+};
+const NAMES={santa:'Santa',elf:'Elf',reindeer:'Reindeer',tree:'Christmas tree',snowman:'Snowman',ginger:'Gingerbread',present:'Present',cane:'Candy cane',stocking:'Stocking',bell:'Bell',holly:'Holly',star:'Star',wreath:'Wreath',bauble:'Bauble'};
+const LEVELS={easy:{pairs:6,cols:4},normal:{pairs:8,cols:4},hard:{pairs:12,cols:6}};
+const FLAKE=`<svg viewBox="-50 -50 100 100" aria-hidden="true"><g stroke="#f6c453" stroke-width="6" stroke-linecap="round" fill="none">${[0,60,120].map(r=>`<path transform="rotate(${r})" d="M0-40V40M-12-30 0-19 12-30M-12 30 0 19 12 30"/>`).join('')}</g></svg>`;
+
+const board=$('board');
+let st,open=[],lock=false,timer=null,sound=true,ac=null;
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+function newGame(diff){
+  const L=LEVELS[diff];
+  const picks=shuffle(Object.keys(ART)).slice(0,L.pairs);
+  st={diff,deck:shuffle([...picks,...picks]),done:[],moves:0,elapsed:0,started:false,won:false};
+  open=[];lock=false;stopTimer();$('win').classList.remove('show');render();
+}
+function size(){
+  const L=LEVELS[st.diff],rows=st.deck.length/L.cols;
+  board.style.setProperty('--cols',L.cols);board.dataset.cols=L.cols;
+  board.style.width=`min(100%, max(280px, min(${L.cols*132}px, calc((100dvh - 290px) * ${L.cols/rows}))))`;
+}
+function render(){
+  size();
+  board.innerHTML=st.deck.map((id,i)=>{const up=st.done.includes(i);return `<button class="card${up?' up got':''}" data-i="${i}" aria-label="${up?NAMES[id]+', matched':'Hidden tile'}"><span class="inner"><span class="back">${FLAKE}</span><span class="face">${ART[id]}<b>${NAMES[id]}</b></span></span></button>`}).join('');
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.d===st.diff);
+  stats();
+}
+function stats(){
+  $('moves').textContent=st.moves;$('time').textContent=fmt(st.elapsed);
+  $('pairs').textContent=st.done.length/2+'/'+st.deck.length/2;
+  const b=store.get('xmas-best-'+st.diff);$('best').textContent=b?b.moves+' moves':'–';
+}
+function startTimer(){stopTimer();timer=setInterval(()=>{st.elapsed++;$('time').textContent=fmt(st.elapsed)},1000)}
+function stopTimer(){clearInterval(timer);timer=null}
+const cardAt=i=>board.children[i];
+function flip(i,up){const c=cardAt(i);c.classList.toggle('up',up);c.classList.remove('miss');c.setAttribute('aria-label',up?NAMES[st.deck[i]]:'Hidden tile')}
+
+let out=null;
+function actx(){
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  if(!out){const c=ac.createDynamicsCompressor(),lp=ac.createBiquadFilter();c.threshold.value=-18;c.ratio.value=6;lp.type='lowpass';lp.frequency.value=6000;out=ac.createGain();out.gain.value=1.4;out.connect(lp).connect(c).connect(ac.destination)}
+  return ac;
+}
+/* soft sine ping: f Hz at time t, volume v, decay d seconds */
+function ping(dest,f,t,v,d){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.05)}
+function sparkle(notes,gap,v,d){
+  if(!sound)return;
+  try{actx();const t=ac.currentTime+.01;notes.forEach((f,k)=>{const j=1+(Math.random()-.5)*.01;ping(out,f*j,t+k*gap,v,d);ping(out,f*2.01*j,t+k*gap,v*.25,d*.6)})}catch(e){}
+}
+const sfx={
+  tap:()=>{ /* soft, warm note that eases in and fades out */
+    if(!sound)return;
+    try{actx();const t=ac.currentTime+.01,f=523.25*(1+(Math.random()-.5)*.006);
+      for(const [m,v] of [[1,.09],[2,.012]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+        o.connect(g).connect(out);o.start(t);o.stop(t+1.2)}}catch(e){}
+  },
+  match:()=>sparkle([1047,1319,1568,2093],.07,.07,.7),
+  win:()=>sparkle([784,988,1175,1568,1976,2349,3136],.08,.07,1)
+};
+
+board.addEventListener('click',e=>{
+  const c=e.target.closest('.card');if(!c||lock||st.won)return;
+  const i=+c.dataset.i;if(st.done.includes(i)||open.includes(i))return;
+  if(!st.started){st.started=true;startTimer()}
+  flip(i,true);open.push(i);sfx.tap();
+  if(open.length===2){
+    st.moves++;const [a,b]=open;
+    if(st.deck[a]===st.deck[b]){
+      st.done.push(a,b);open=[];
+      for(const k of [a,b]){cardAt(k).classList.add('got');cardAt(k).setAttribute('aria-label',NAMES[st.deck[k]]+', matched')}
+      setTimeout(sfx.match,200);
+      if(st.done.length===st.deck.length)setTimeout(win,650);
+    }else{
+      lock=true;
+      setTimeout(()=>{cardAt(a).classList.add('miss');cardAt(b).classList.add('miss')},350);
+      setTimeout(()=>{flip(a,false);flip(b,false);open=[];lock=false},950);
+    }
+  }
+  stats();
+});
+
+function win(){
+  st.won=true;stopTimer();
+  const key='xmas-best-'+st.diff,old=store.get(key);
+  const better=!old||st.moves<old.moves||(st.moves===old.moves&&st.elapsed<old.time);
+  if(better)store.set(key,{moves:st.moves,time:st.elapsed});
+  showWin(better&&old);stats();sfx.win();burst();
+}
+function showWin(record){
+  $('winpic').innerHTML=ART.santa;
+  $('wmsg').innerHTML=`You found all ${st.deck.length/2} pairs in <b>${st.moves} moves</b> and <b>${fmt(st.elapsed)}</b>.`+(record?`<br><span class="best">That's a new best!</span>`:'');
+  $('win').classList.add('show');$('winagain').focus();
+}
+
+document.querySelector('.seg').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.d;if(d)newGame(d)});
+$('again').onclick=()=>newGame(st.diff);
+$('winagain').onclick=()=>newGame(st.diff);
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',sound);store.set('xmas-sound',sound)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('win').classList.contains('show'))newGame(st.diff)});
+addEventListener('resize',()=>st&&size());
+
+/* background music: We Wish You a Merry Christmas (public domain), as a music box with a bouncy backing, rendered once and looped */
+const SONGS=[
+ {bpm:176,bar:3,roots:'- G C A D B Em C G G D D G G D C G',
+  tune:'R 2 D4 1 G4 1 G4 .5 A4 .5 G4 .5 F#4 .5 E4 1 E4 1 E4 1 A4 1 A4 .5 B4 .5 A4 .5 G4 .5 F#4 1 D4 1 B4 1 '+
+       'B4 1 B4 .5 C5 .5 B4 .5 A4 .5 G4 1 E4 1 D4 .5 D4 .5 E4 1 A4 1 F#4 1 G4 2 D4 1 '+
+       'G4 1 G4 1 G4 1 F#4 2 F#4 1 G4 1 F#4 1 E4 1 D4 2 A4 1 B4 1 A4 1 G4 1 D5 1 D4 1 D4 .5 D4 .5 E4 1 A4 1 F#4 1 G4 3'}
+];
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const midi=n=>{const m=n.match(/([A-G])(#?)(\d)/);return SEMI[m[1]]+(m[2]?1:0)+12*(+m[3]+1)};
+const hz=m=>440*2**((m-69)/12);
+let music=false,mus=null,songBuf=null,rendering=null;
+/* draw the whole tune once, offline, into a clean recording; then loop that recording */
+function renderSong(rate){
+  const S=SONGS[0],B=60/S.bpm,tk=S.tune.split(' '),roots=S.roots.split(' ');
+  const len=roots.length*S.bar*B,tail=1.6,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const oc=new OC(1,Math.ceil((len+tail)*rate),rate);
+  const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3500;lp.Q.value=.5;lp.connect(oc.destination);
+  const note=(f,t,v,d,atk=.015)=>{const o=oc.createOscillator(),g=oc.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+atk);g.gain.setTargetAtTime(0,t+atk,d/4);o.connect(g).connect(lp);o.start(t);o.stop(t+d+.1)};
+  let t=0;
+  for(let k=0;k<tk.length;k+=2){const d=+tk[k+1]*B;if(tk[k]!=='R'){const f=hz(midi(tk[k]));note(f,t,.3,Math.max(d*1.3,.55));note(f*2,t,.05,.4)}t+=d}
+  roots.forEach((r,b)=>{
+    if(r==='-')return;
+    const minor=r.endsWith('m'),root=midi(r[0]+'3'),bt=b*S.bar*B,chord=[root+12,root+12+(minor?3:4),root+19];
+    for(let q=0;q<S.bar;q++){const at=bt+q*B;
+      if(q===0)note(hz(root),at,.2,B*.9,.02);
+      else chord.forEach(m=>note(hz(m),at,.05,B*.55,.02));
+    }
+  });
+  return new Promise((res,rej)=>{oc.oncomplete=e=>res(e.renderedBuffer);const p=oc.startRendering();if(p&&p.catch)p.catch(rej)}).then(raw=>{
+    const n=Math.round(len*rate),src=raw.getChannelData(0),buf=ac.createBuffer(1,n,rate),d=buf.getChannelData(0);
+    for(let i=0;i<src.length;i++)d[i%n]+=src[i]; // fold the last notes' fade into the start, so the loop is seamless
+    let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));
+    const g=.5/(pk||1);for(let i=0;i<n;i++)d[i]*=g;
+    return buf;
+  });
+}
+async function startMusic(){
+  try{
+    actx();
+    if(!songBuf)songBuf=await (rendering=rendering||renderSong(ac.sampleRate));
+    if(!music||mus)return;
+    const src=ac.createBufferSource(),g=ac.createGain();src.buffer=songBuf;src.loop=true;
+    g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.85,ac.currentTime+.4);
+    src.connect(g).connect(ac.destination);src.start();mus={src,g};
+  }catch(e){}
+}
+function stopMusic(){if(mus){const {src,g}=mus;g.gain.setTargetAtTime(0,ac.currentTime,.08);src.stop(ac.currentTime+.5);mus=null}}
+function setMusic(on){music=on;$('music').textContent=on?'Music on':'Music off';$('music').setAttribute('aria-pressed',on);store.set('xmas-music-v2',on);on?startMusic():stopMusic()}
+$('music').onclick=()=>setMusic(!music);
+/* on by default; browsers only allow sound after the first tap, so it starts then */
+music=store.get('xmas-music-v2')!==false;$('music').textContent=music?'Music on':'Music off';$('music').setAttribute('aria-pressed',music);
+addEventListener('pointerdown',function first(e){removeEventListener('pointerdown',first,true);if(music&&!mus&&e.target.id!=='music')startMusic()},true);
+
+/* lights */
+const cols=['#ff4d4d','#ffd23f','#3ddc84','#4fb3ff','#ff8ad8'];
+$('lights').innerHTML=Array.from({length:30},(_,k)=>`<i style="--c:${cols[k%5]};--d:${(k*.37%2.4).toFixed(2)}s"></i>`).join('');
+
+/* snow */
+const cv=$('snow'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let flakes=[],W=0,H=0;
+function fit(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+fit();addEventListener('resize',fit);
+for(let k=0;k<90;k++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,s:Math.random()*.6+.3,w:Math.random()*6});
+function burst(){if(still)return;for(let k=0;k<120;k++)flakes.push({x:Math.random()*W,y:-Math.random()*H*.5,r:Math.random()*3+2,s:Math.random()*1.5+1,w:Math.random()*6,gold:Math.random()<.5,life:1})}
+function draw(){
+  cx.clearRect(0,0,W,H);
+  for(const f of flakes){
+    if(!still){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>H+5){if(f.life){f.dead=1}else{f.y=-5;f.x=Math.random()*W}}}
+    cx.fillStyle=f.gold?'rgba(246,196,83,.95)':'rgba(255,255,255,.8)';cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();
+  }
+  flakes=flakes.filter(f=>!f.dead);
+  if(!still)requestAnimationFrame(draw);
+}
+draw();
+
+/* start / restore */
+const s=store.get('xmas-sound');if(s===false){sound=false;$('sound').textContent='Sound off';$('sound').setAttribute('aria-pressed','false')}
+function start(d){
+  if(d&&Array.isArray(d.deck)&&LEVELS[d.diff]){st=d;open=[];render();if(st.started&&!st.won)startTimer();if(st.won)showWin(false)}
+  else newGame('normal');
+}
+window.claude?.hot?.snapshot(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
